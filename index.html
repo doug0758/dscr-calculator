@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DSCR Calculator</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --text:#0a0a0a;
+    --muted:#6b6b6b;
+    --line:rgba(0,0,0,.10);
+    --line2:rgba(0,0,0,.18);
+    --surface:rgba(0,0,0,.02);
+    --shadow: 0 18px 50px rgba(0,0,0,.08);
+    --radius:18px;
+  }
+
+  body{
+    margin:0;
+    padding:22px;
+    background:var(--bg);
+    color:var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  }
+
+  .card{
+    max-width: 560px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+
+  .head{
+    padding:18px 18px 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(to bottom, rgba(0,0,0,.02), rgba(0,0,0,0));
+  }
+
+  .title{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    letter-spacing:.2px;
+  }
+
+  .sub{
+    margin:6px 0 0;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.35;
+  }
+
+  .body{ padding: 16px 18px 18px; }
+
+  .section{
+    border:1px solid var(--line);
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .section:first-child{ margin-top:0; }
+
+  .sectionHead{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom: 10px;
+  }
+
+  .sectionTitle{
+    margin:0;
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:.3px;
+    text-transform:uppercase;
+  }
+
+  .sectionHint{
+    margin:4px 0 0;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.35;
+  }
+
+  .grid2{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+  }
+
+  .grid3{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap:10px;
+  }
+
+  @media (max-width: 640px){
+    .grid2,.grid3{ grid-template-columns: 1fr; }
+  }
+
+  label{
+    display:block;
+    font-size:12px;
+    font-weight:800;
+    margin: 0 0 6px;
+  }
+
+  .control{
+    width:100%;
+    box-sizing:border-box;
+    border:1px solid var(--line2);
+    background:#fff;
+    border-radius: 14px;
+    padding: 12px 12px;
+    font-size:14px;
+    outline:none;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+
+  .control:focus{
+    border-color: rgba(0,0,0,.45);
+    box-shadow: 0 0 0 4px rgba(0,0,0,.06);
+  }
+
+  .metricRow{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-sizing:border-box;
+  }
+
+  .metricRow .k{
+    font-size:12px;
+    font-weight:800;
+    color:var(--muted);
+  }
+  .metricRow .v{
+    font-size:13px;
+    font-weight:900;
+  }
+
+  .toggle{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    user-select:none;
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+
+  .switch{
+    position:relative;
+    width:42px;height:24px;
+    border-radius:999px;
+    background: rgba(0,0,0,.15);
+    border: 1px solid rgba(0,0,0,.18);
+    cursor:pointer;
+    flex:0 0 auto;
+  }
+  .knob{
+    position:absolute; top:2px; left:2px;
+    width:20px;height:20px;
+    border-radius:999px;
+    background:#fff;
+    box-shadow: 0 8px 18px rgba(0,0,0,.12);
+    transition: transform .15s ease;
+  }
+  .switch.on{ background:#0a0a0a; }
+  .switch.on .knob{ transform: translateX(18px); }
+
+  .footer{
+    margin-top: 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .link{
+    background:none;border:none;
+    padding:0;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:900;
+    text-decoration:underline;
+    color:var(--text);
+  }
+
+  /* DSCR hero */
+  .dscrHero{
+    margin-top: 12px;
+    border: 1px solid var(--line2);
+    border-radius: 16px;
+    padding: 14px;
+    background: #0a0a0a;
+    color: #fff;
+  }
+  .dscrHero .k{
+    font-size:12px;
+    font-weight:900;
+    opacity:.85;
+    letter-spacing:.3px;
+    text-transform:uppercase;
+  }
+  .dscrHero .v{
+    margin-top: 8px;
+    font-size: 44px;
+    font-weight: 1000;
+    letter-spacing: .3px;
+    line-height: 1;
+  }
+  .dscrHero .s{
+    margin-top: 10px;
+    font-size: 12px;
+    opacity: .82;
+    line-height: 1.35;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:999px;
+    padding:6px 10px;
+    font-size:12px;
+    font-weight:900;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08);
+    color:#fff;
+  }
+
+  input[type="number"]{
+    -moz-appearance:textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+  }
+</style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="head">
+      <p class="title">DSCR Calculator</p>
+      <p class="sub">Monthly DSCR = gross monthly rent ÷ total monthly payment. Fixed rate, <strong>30-year term</strong>.</p>
+    </div>
+
+    <div class="body">
+
+      <!-- 1) INCOME -->
+      <div class="section">
+        <div class="sectionHead">
+          <div>
+            <p class="sectionTitle">Income</p>
+            <p class="sectionHint">Enter expected gross monthly rental income.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="rent">Estimated Gross Monthly Income (Rent)</label>
+          <input class="control" id="rent" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g., 2500" />
+        </div>
+      </div>
+
+      <!-- 2) LOAN DETAILS -->
+      <div class="section">
+        <div class="sectionHead">
+          <div>
+            <p class="sectionTitle">Loan Details</p>
+            <p class="sectionHint">Purchase price, down payment, and rate. Loan amount, LTV, and down payment $ update automatically.</p>
+          </div>
+
+          <div class="toggle" title="Toggle interest-only payment calculation">
+            <div id="ioSwitch" class="switch" role="switch" aria-checked="false" tabindex="0">
+              <div class="knob"></div>
+            </div>
+            <div style="font-size:12px;font-weight:900;">Interest Only</div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label for="price">Property Price</label>
+            <input class="control" id="price" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g., 350000" />
+          </div>
+
+          <div>
+            <label for="dpct">Down Payment %</label>
+            <input class="control" id="dpct" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="20" />
+          </div>
+        </div>
+
+        <div class="grid3" style="margin-top:10px;">
+          <div class="metricRow">
+            <div class="k">Down Payment ($)</div>
+            <div class="v" id="dpAmt">$—</div>
+          </div>
+          <div class="metricRow">
+            <div class="k">Loan Amount</div>
+            <div class="v" id="loanAmt">$—</div>
+          </div>
+          <div class="metricRow">
+            <div class="k">LTV</div>
+            <div class="v" id="ltv">—%</div>
+          </div>
+        </div>
+
+        <!-- Cleanly spaced rate + term -->
+        <div class="grid2" style="margin-top:10px; align-items:stretch;">
+          <div>
+            <label for="rate">Interest Rate (Fixed)</label>
+            <input class="control" id="rate" type="number" inputmode="decimal" step="0.001" min="0" placeholder="e.g., 7.25" />
+          </div>
+          <div>
+            <label>Term</label>
+            <div class="metricRow" style="height:44px; align-items:center;">
+              <div class="k">Amortization</div>
+              <div class="v">30 Years</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3) MONTHLY LOAN PAYMENT -->
+      <div class="section">
+        <div class="sectionHead">
+          <div>
+            <p class="sectionTitle">Monthly Loan Payment</p>
+            <p class="sectionHint">P&amp;I (or Interest Only) plus insurance, taxes, and HOA.</p>
+          </div>
+        </div>
+
+        <div class="metricRow">
+          <div class="k">P &amp; I (Monthly)</div>
+          <div class="v" id="pi">$—</div>
+        </div>
+
+        <div class="grid3" style="margin-top:10px;">
+          <div>
+            <label for="ins">Monthly Insurance</label>
+            <input class="control" id="ins" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g., 150" />
+          </div>
+          <div>
+            <label for="tax">Monthly Taxes</label>
+            <input class="control" id="tax" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g., 300" />
+          </div>
+          <div>
+            <label for="hoa">Monthly HOA</label>
+            <input class="control" id="hoa" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g., 0" />
+          </div>
+        </div>
+
+        <!-- Total at bottom of section 3 -->
+        <div class="metricRow" style="margin-top:12px;">
+          <div class="k">Total Monthly Payment</div>
+          <div class="v" id="totalPay">$—</div>
+        </div>
+      </div>
+
+      <!-- 4) DSCR -->
+      <div class="dscrHero">
+        <div class="k">Debt Service Coverage Ratio</div>
+        <div class="v" id="dscr">—</div>
+        <div class="s">
+          <span class="pill" id="passfail" style="display:none;"></span>
+          <span id="dscrDetail"></span>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span style="font-size:12px;color:var(--muted);line-height:1.35;">
+          DSCR uses <strong>monthly</strong> rent ÷ <strong>monthly</strong> total payment (P&amp;I + insurance + taxes + HOA).
+        </span>
+        <button class="link" type="button" id="resetBtn">Reset</button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+
+  const money = (n) => isFinite(n) ? n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}) : "$—";
+  const pct = (n) => isFinite(n) ? (n.toFixed(1) + "%") : "—%";
+
+  let interestOnly = false;
+  const TERM_YEARS = 30;
+  const DEFAULT_DPCT = 20;
+
+  function parseOrNaN(id){
+    const v = parseFloat($(id).value);
+    return isFinite(v) ? v : NaN;
+  }
+  function numOrZero(id){
+    const v = parseFloat($(id).value);
+    return isFinite(v) ? v : 0;
+  }
+
+  function amortPaymentMonthly(P, annualRatePct, years){
+    const r = (annualRatePct/100)/12;
+    const n = years*12;
+    if (P <= 0) return NaN;
+    if (r === 0) return P / n;
+    return P * (r * Math.pow(1+r, n)) / (Math.pow(1+r, n) - 1);
+  }
+
+  function interestOnlyMonthly(P, annualRatePct){
+    const r = (annualRatePct/100)/12;
+    if (P <= 0) return NaN;
+    return P * r;
+  }
+
+  function ensureDefaultDownPct(){
+    // Put 20% in the field by default (only if user hasn't typed anything)
+    if ($("dpct").value.trim() === ""){
+      $("dpct").value = String(DEFAULT_DPCT);
+    }
+  }
+
+  function recalc(){
+    ensureDefaultDownPct();
+
+    const rent = numOrZero("rent");     // monthly
+    const price = numOrZero("price");
+    const dpct = parseOrNaN("dpct");
+    const rate = parseOrNaN("rate");
+
+    const ins = numOrZero("ins");
+    const tax = numOrZero("tax");
+    const hoa = numOrZero("hoa");
+
+    const dpFrac = (isFinite(dpct) ? dpct : 0) / 100;
+    const downPaymentAmt = price * dpFrac;
+    const loanAmt = Math.max(price - downPaymentAmt, 0);
+    const ltvVal = (price > 0) ? (loanAmt / price * 100) : NaN;
+
+    $("dpAmt").textContent = money(downPaymentAmt);
+    $("loanAmt").textContent = money(loanAmt);
+    $("ltv").textContent = pct(ltvVal);
+
+    let pi = NaN;
+    if (loanAmt > 0 && isFinite(rate)){
+      pi = interestOnly ? interestOnlyMonthly(loanAmt, rate) : amortPaymentMonthly(loanAmt, rate, TERM_YEARS);
+    }
+    $("pi").textContent = money(pi);
+
+    const total = (isFinite(pi) ? pi : 0) + ins + tax + hoa;
+    $("totalPay").textContent = money(total);
+
+    const dscrVal = (total > 0 && rent > 0) ? (rent / total) : NaN;
+    $("dscr").textContent = isFinite(dscrVal) ? (dscrVal.toFixed(2) + "×") : "—";
+
+    const pf = $("passfail");
+    const detail = $("dscrDetail");
+
+    if (isFinite(dscrVal)){
+      const pass = dscrVal >= 1.00;
+      pf.style.display = "inline-flex";
+      pf.textContent = pass ? "PASS (≥ 1.00×)" : "FAIL (< 1.00×)";
+      detail.textContent = `Rent ${money(rent)} ÷ Payment ${money(total)} = DSCR`;
+    } else {
+      pf.style.display = "none";
+      detail.textContent = "";
+    }
+  }
+
+  function toggleIO(){
+    interestOnly = !interestOnly;
+    $("ioSwitch").classList.toggle("on", interestOnly);
+    $("ioSwitch").setAttribute("aria-checked", interestOnly ? "true" : "false");
+    recalc();
+  }
+
+  function reset(){
+    ["rent","price","rate","ins","tax","hoa"].forEach(id => $(id).value = "");
+    $("dpct").value = String(DEFAULT_DPCT);
+    interestOnly = false;
+    $("ioSwitch").classList.remove("on");
+    $("ioSwitch").setAttribute("aria-checked","false");
+    recalc();
+  }
+
+  ["rent","price","dpct","rate","ins","tax","hoa"].forEach(id => {
+    $(id).addEventListener("input", recalc);
+  });
+
+  $("ioSwitch").addEventListener("click", toggleIO);
+  $("ioSwitch").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleIO(); }
+  });
+
+  $("resetBtn").addEventListener("click", reset);
+
+  // init
+  $("dpct").value = String(DEFAULT_DPCT);
+  recalc();
+})();
+</script>
+</body>
+</html>
+
